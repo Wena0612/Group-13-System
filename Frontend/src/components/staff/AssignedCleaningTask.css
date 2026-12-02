@@ -1,3 +1,4 @@
+
 /* Assigned Cleaning Tasks Page */
 .assigned-tasks-page {
     min-height: 100vh;
@@ -11,14 +12,15 @@
     background-color: #fffdf9;
     padding: 30px;
     margin-top: 15px;
-    border-radius: 15px;
+    border-radius: 18px;
     border: 1px solid #eadbc9;
-    box-shadow: 0 4px 15px rgba(105, 70, 56, 0.06);
+    box-shadow: 0 5px 18px rgba(105, 70, 56, 0.07);
 }
 
 .assigned-tasks-page .staff-task-section h2 {
     color: #694638;
-    font-size: 24px;
+    font-family: Georgia, serif;
+    font-size: 25px;
     margin: 0 0 10px;
 }
 
@@ -31,30 +33,36 @@
 /* Summary Cards */
 .assigned-tasks-page .dashboard-cards {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     margin: 25px 0 35px;
 }
 
 .assigned-tasks-page .dashboard-card {
-    background-color: #fffdf9;
+    background: linear-gradient(135deg, #fffdf9, #f7f0e4);
     border: 1px solid #eadbc9;
     border-radius: 15px;
-    padding: 22px;
+    padding: 22px 25px;
     color: #694638;
-    box-shadow: 0 4px 15px rgba(105, 70, 56, 0.06);
+    box-shadow: 0 4px 12px rgba(105, 70, 56, 0.05);
+    transition: 0.2s ease;
+}
+
+.assigned-tasks-page .dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(105, 70, 56, 0.10);
 }
 
 .assigned-tasks-page .dashboard-card h3 {
     color: #806b5b;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: normal;
-    margin: 0 0 15px;
+    margin: 0 0 12px;
 }
 
 .assigned-tasks-page .dashboard-card h2 {
     color: #694638;
-    font-size: 28px;
+    font-size: 30px;
     margin: 0;
 }
 
@@ -63,14 +71,16 @@
     width: 100%;
     overflow-x: auto;
     margin-top: 20px;
-    border-radius: 8px;
+    border-radius: 12px;
+    border: 1px solid #eadbc9;
 }
 
 /* Cleaning Task Table */
 .assigned-tasks-page .staff-task-table {
     width: 100%;
-    min-width: 1050px;
-    border-collapse: collapse;
+    min-width: 1150px;
+    border-collapse: separate;
+    border-spacing: 0;
     table-layout: auto;
 }
 
@@ -78,17 +88,19 @@
     background-color: #694638;
     color: #fff8ed;
     text-align: left;
-    padding: 16px 14px;
+    padding: 17px 15px;
     font-size: 13px;
+    font-weight: 600;
     white-space: nowrap;
 }
 
 .assigned-tasks-page .staff-task-table td {
-    padding: 16px 14px;
+    padding: 16px 15px;
     border-bottom: 1px solid #eadbc9;
     color: #694638;
     font-size: 13px;
     vertical-align: middle;
+    background-color: #fffdf9;
 }
 
 /* Keep date in one line */
@@ -98,7 +110,7 @@
     white-space: nowrap;
 }
 
-/* Keep IDs and status aligned */
+/* Keep IDs aligned */
 .assigned-tasks-page .staff-task-table td:nth-child(1),
 .assigned-tasks-page .staff-task-table td:nth-child(3) {
     white-space: nowrap;
@@ -112,8 +124,30 @@
 }
 
 /* Table Hover */
-.assigned-tasks-page .staff-task-table tbody tr:hover {
+.assigned-tasks-page .staff-task-table tbody tr:not(:has(td[colspan])):hover td {
     background-color: #f7f0e4;
+}
+
+/* Cleaning Report Expanded Row */
+.assigned-tasks-page .staff-task-table td[colspan="8"] {
+    padding: 25px;
+    background-color: #f7f0e4;
+}
+
+/* Table Buttons */
+.assigned-tasks-page .staff-task-table button {
+    padding: 9px 14px;
+    background-color: #694638;
+    color: #fff8ed;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.assigned-tasks-page .staff-task-table button:hover {
+    background-color: #8b6550;
 }
 
 /* No Tasks */
@@ -150,5 +184,9 @@
 
     .assigned-tasks-page .dashboard-cards {
         grid-template-columns: 1fr;
+    }
+
+    .assigned-tasks-page .staff-table-wrapper {
+        overflow-x: auto;
     }
 }

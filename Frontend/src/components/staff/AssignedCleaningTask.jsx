@@ -2,27 +2,29 @@ import React, { useEffect, useState } from 'react';
 import './AssignedCleaningTask.css';
 
 import CleaningTaskStatus from './CleaningTaskStatus';
+import CleaningReportForm from './CleaningReportForm';
 
 function AssignedCleaningTasks({ staff, selectedTaskId }) {
 
     const [tasks, setTasks] = useState([]);
+    const [expandedReportTaskId, setExpandedReportTaskId] = useState(null);
 
     const staffId = staff?.staff_id;
 
     useEffect(() => {
-    if (!selectedTaskId || tasks.length === 0) return;
+        if (!selectedTaskId || tasks.length === 0) return;
 
-    const selectedTask = document.getElementById(
-        `cleaning-task-${selectedTaskId}`
-    );
+        const selectedTask = document.getElementById(
+            `cleaning-task-${selectedTaskId}`
+        );
 
-    if (selectedTask) {
-        selectedTask.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-        });
-    }
-}, [selectedTaskId, tasks]);
+        if (selectedTask) {
+            selectedTask.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+    }, [selectedTaskId, tasks]);
 
     // Get assigned cleaning tasks
     useEffect(() => {
@@ -89,40 +91,78 @@ function AssignedCleaningTasks({ staff, selectedTaskId }) {
                                 <th>Task Details</th>
                                 <th>Current Status</th>
                                 <th>Update Status</th>
+                                <th>Room Condition</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             {tasks.length > 0 ? (
                                 tasks.map(task => (
-                                    <tr 
-                                    key={task.cleaning_id}
-                                    id={`cleaning-task-${task.cleaning_id}`}
-                                    >
+                                    <React.Fragment key={task.cleaning_id}>
 
-                                        <td>{task.cleaning_id}</td>
-                                        <td>{task.customer_name}</td>
-                                        <td>{task.reservation_id}</td>
-                                        <td>{task.request_date
-                                        ? new Date(task.request_date).toLocaleDateString('en-GB', {
-                                            timeZone: 'Asia/Manila'
-                                        })
-                                        : 'N/A'
-                                        }
-                                        </td>
-                                        <td>{task.description}</td>
+                                        <tr
+                                            id={`cleaning-task-${task.cleaning_id}`}
+                                        >
 
-                                        <CleaningTaskStatus
-                                            task={task}
-                                            staffId={staffId}
-                                        />
+                                            <td>{task.cleaning_id}</td>
+                                            <td>{task.customer_name}</td>
+                                            <td>{task.reservation_id}</td>
 
-                                    </tr>
+                                            <td>
+                                                {task.request_date
+                                                    ? new Date(task.request_date).toLocaleDateString('en-GB', {
+                                                        timeZone: 'Asia/Manila'
+                                                    })
+                                                    : 'N/A'
+                                                }
+                                            </td>
+
+                                            <td>{task.description}</td>
+
+                                            <CleaningTaskStatus
+                                                task={task}
+                                                staffId={staffId}
+                                                onCancel={() => setExpandedReportTaskId(null)}
+                                            />
+
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setExpandedReportTaskId(
+                                                            expandedReportTaskId === task.cleaning_id
+                                                                ? null
+                                                                : task.cleaning_id
+                                                        )
+                                                    }
+                                                >
+                                                    {expandedReportTaskId === task.cleaning_id
+                                                        ? 'Close Report'
+                                                        : 'Room Condition Report'
+                                                    }
+                                                </button>
+                                            </td>
+
+                                        </tr>
+
+                                        {/* Cleaning Report Form */}
+                                        {expandedReportTaskId === task.cleaning_id && (
+                                            <tr>
+                                                <td colSpan="8">
+                                                    <CleaningReportForm
+                                                        task={task}
+                                                        staffId={staffId}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        )}
+
+                                    </React.Fragment>
                                 ))
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan="7"
+                                        colSpan="8"
                                         className="staff-no-tasks"
                                     >
                                         No assigned cleaning tasks.

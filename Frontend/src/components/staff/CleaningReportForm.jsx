@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './CleaningReportForm.css';
 
-function CleaningReportForm({ task, staffId }) {
+function CleaningReportForm({ task, staffId, onCancel }) {
 
     const [completedAt, setCompletedAt] = useState('');
     const [roomCondition, setRoomCondition] = useState('');
@@ -27,6 +27,10 @@ function CleaningReportForm({ task, staffId }) {
 
                 setCompletedAt('');
                 setRoomCondition('');
+
+                if (onCancel) {
+                    onCancel();
+                }
             } else {
                 alert(result.message);
             }
@@ -39,6 +43,7 @@ function CleaningReportForm({ task, staffId }) {
 
     return (
         <form className="cleaning-report-form" onSubmit={handleSubmit}>
+
             <h3>Cleaning Report</h3>
 
             <label>Completion Date:</label>
@@ -57,7 +62,17 @@ function CleaningReportForm({ task, staffId }) {
                 required
             />
 
-            <button type="submit">Submit Report</button>
+            <div className="cleaning-report-buttons">
+                <button type="submit">Submit Report</button>
+
+                <button
+                    type="button"
+                    onClick={onCancel}
+                >
+                    Cancel
+                </button>
+            </div>
+
         </form>
     );
 }

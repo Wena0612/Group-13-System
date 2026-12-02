@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import AssignedCleaningTasks from './AssignedCleaningTask.jsx';
-import CleaningReportForm from './CleaningReportForm.jsx';
 import MaintenanceReportForm from './MaintenanceReportForm.jsx';
 import './StaffDashboard.css';
 import StaffCleaningNotification from './StaffCleaningNotification.jsx';
@@ -127,16 +126,6 @@ useEffect(() => {
                             <span className="staff-card-arrow">→</span>
                         </div>
 
-                        {/* Cleaning Reports */}
-                        <div
-                            className="staff-dashboard-card"
-                            onClick={() => setActiveSection('cleaning')}
-                        >
-                            <div className="staff-card-icon">📋</div>
-                            <h3>Cleaning Reports</h3>
-                            <span className="staff-card-arrow">→</span>
-                        </div>
-
                         {/* Maintenance Reports */}
                         <div
                             className="staff-dashboard-card"
@@ -167,9 +156,6 @@ useEffect(() => {
                     selectedTaskId={selectedTaskId} />
                     )}
                     
-                    {activeSection === 'cleaning' && (
-                        <CleaningReportForm staff={staff} />
-                    )}
 
                     {activeSection === 'maintenance' && (
                         <MaintenanceReportForm
