@@ -122,7 +122,7 @@ export const createAutomaticCleaningRequests = async () => {
   `);
 };
 
-// Get all cleaning requests
+// Get all cleaning requests with room condition
 export const getAllCleaningRequests = async () => {
   const [cleaningRequests] = await pool.query(`
     SELECT
@@ -136,6 +136,7 @@ export const getAllCleaningRequests = async () => {
       s.staff_id,
       s.name AS staff_name,
       cr.description,
+      cr.room_condition,
       cr.status,
       cr.completed_at,
       cr.created_at
