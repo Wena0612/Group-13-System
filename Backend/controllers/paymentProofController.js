@@ -1,46 +1,64 @@
-import pool from '../config/db.js';
+import pool from "../config/db.js";
+import { unlink } from "fs/promises";
 
 // Upload customer payment proof
 export const uploadPaymentProof = async (req, res) => {
   try {
     const reservationId = req.params.reservationId;
+    const customerId = req.customer.customer_id;
 
-    // Check if a file was uploaded
+    // Check if an image was uploaded
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: 'Please upload your payment proof.'
+        message: "Please upload your payment proof."
       });
     }
 
-    // Check if the reservation exists and is confirmed
+    // Check if the reservation belongs to the logged-in customer
     const [reservations] = await pool.query(
       `SELECT reservation_id
        FROM reservations
        WHERE reservation_id = ?
+       AND customer_id = ?
        AND status = 'confirmed'`,
-      [reservationId]
+      [reservationId, customerId]
     );
 
     if (reservations.length === 0) {
-      return res.status(400).json({
+      await unlink(req.file.path).catch(() => {});
+
+      return res.status(403).json({
         success: false,
-        message: 'Only confirmed reservations can upload payment proof.'
+        message: "You can only upload payment proof for your own confirmed reservation."
       });
     }
 
-    const paymentProof = req.file.filename;
-
-    // Check if a payment record already exists
+    // Check existing payment record
     const [payments] = await pool.query(
-      `SELECT payment_id
+      `SELECT payment_id, payment_status
        FROM reservation_payments
        WHERE reservation_id = ?`,
       [reservationId]
     );
 
+    // Do not allow another upload if payment is already verified
+    if (
+      payments.length > 0 &&
+      payments[0].payment_status === "paid"
+    ) {
+      await unlink(req.file.path).catch(() => {});
+
+      return res.status(400).json({
+        success: false,
+        message: "This reservation has already been marked as paid."
+      });
+    }
+
+    const paymentProof = req.file.filename;
+
+    // Update existing payment record
     if (payments.length > 0) {
-      // Update existing payment record
       await pool.query(
         `UPDATE reservation_payments
          SET payment_proof = ?,
@@ -51,6 +69,7 @@ export const uploadPaymentProof = async (req, res) => {
          WHERE reservation_id = ?`,
         [paymentProof, reservationId]
       );
+
     } else {
       // Create a new payment record
       await pool.query(
@@ -61,17 +80,17 @@ export const uploadPaymentProof = async (req, res) => {
       );
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: 'Payment proof uploaded successfully!'
+      message: "Payment proof uploaded successfully!"
     });
 
   } catch (error) {
-    console.error('Payment Proof Upload Error:', error);
+    console.error("Payment Proof Upload Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: 'Failed to upload payment proof.'
+      message: "Failed to upload payment proof."
     });
   }
 };

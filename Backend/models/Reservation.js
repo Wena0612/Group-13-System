@@ -1,4 +1,3 @@
-
 import pool from "../config/db.js";
 
 const Reservation = {
@@ -30,14 +29,30 @@ const Reservation = {
     return result.insertId;
   },
 
-  // Retrieve reservations belonging to a specific customer
+  // Retrieve reservations and payment information
   async findByCustomerId(customerId) {
     const [rows] = await pool.query(
-      `SELECT reservation_id, check_in, check_out,
-              guests, special_requests, status
-       FROM reservations
-       WHERE customer_id = ?
-       ORDER BY check_in DESC`,
+      `SELECT
+          r.reservation_id,
+          r.check_in,
+          r.check_out,
+          r.guests,
+          r.special_requests,
+          r.status,
+          rp.payment_proof,
+          CASE
+            WHEN r.status = 'confirmed'
+            THEN COALESCE(rp.payment_status, 'awaiting_payment')
+            ELSE 'not_applicable'
+          END AS payment_status,
+          rp.admin_note,
+          rp.uploaded_at,
+          rp.verified_at
+       FROM reservations r
+       LEFT JOIN reservation_payments rp
+         ON r.reservation_id = rp.reservation_id
+       WHERE r.customer_id = ?
+       ORDER BY r.check_in DESC`,
       [customerId]
     );
 

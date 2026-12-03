@@ -1,42 +1,55 @@
-import express from 'express';
-import multer from 'multer';
-import path from 'path';
+import express from "express";
+import multer from "multer";
+import path from "path";
+import { randomUUID } from "crypto";
 
-// Import payment proof controller
-import { uploadPaymentProof } from '../controllers/paymentProofController.js';
+import customerAuthMiddleware from "../middleware/customerAuthMiddleware.js";
+import {
+  uploadPaymentProof
+} from "../controllers/paymentProofController.js";
 
 const router = express.Router();
 
-// Set the storage location for customer payment proofs
+// Save customer payment proof images
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploadss/');
+    cb(null, "uploadss/");
   },
 
   filename: (req, file, cb) => {
-    const uniqueName =
-      Date.now() + path.extname(file.originalname);
+    const extension = path.extname(file.originalname).toLowerCase();
+    const uniqueName = randomUUID() + extension;
 
     cb(null, uniqueName);
   }
 });
 
-// Allow image files only
+// Accept image files only, with a 5 MB limit
 const upload = multer({
   storage: storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024
+  },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only image files are allowed.'));
+      cb(new Error("Only JPG, PNG, and WEBP images are allowed."));
     }
   }
 });
 
-// Customer payment proof upload route
+// Customer uploads payment proof
 router.post(
-  '/:reservationId/proof',
-  upload.single('paymentProof'),
+  "/:reservationId/proof",
+  customerAuthMiddleware,
+  upload.single("paymentProof"),
   uploadPaymentProof
 );
 
