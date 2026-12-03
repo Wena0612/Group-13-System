@@ -197,13 +197,6 @@ const rooms = [
           and season. Please contact the resort for the
           latest rates and availability.
         </p>
-
-        <button
-          className="home-book-button"
-          onClick={handleBooking}
-        >
-          Check Reservation
-        </button>
       </section>
 
       {/* Activities Section */}
